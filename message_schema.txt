@@ -1,0 +1,80 @@
+model User {
+  id            String          @id @default(uuid())
+  email         String?         @unique
+  name          String?
+  createdAt     DateTime        @default(now())
+  contactNumber String?         @unique
+  
+  conversations Conversation[]
+}
+
+model Conversation {
+  id         String     @id @default(uuid())
+  title      String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  userId     String
+  user       User       @relation(fields: [userId], references: [id])
+
+  messages   Message[]
+  logs       ChatRunLog[]
+}
+
+model Message {
+  id              String       @id @default(uuid())
+  role            Role
+  content         String
+  tokens          Int?
+  model           String?
+  latencyMs       Int?
+  createdAt       DateTime     @default(now())
+
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id])
+
+  feedback        MessageFeedback?
+  attachments     Attachment[]
+}
+
+model MessageFeedback {
+  id         String   @id @default(uuid())
+  rating     Int?
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  messageId  String
+  message    Message  @relation(fields: [messageId], references: [id])
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  fileUrl    String
+  fileType   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  messageId  String
+  message    Message  @relation(fields: [messageId], references: [id])
+}
+
+model ChatRunLog {
+  id            String       @id @default(uuid())
+  inputTokens   Int?
+  outputTokens  Int?
+  totalCost     Decimal?     @db.Numeric(10, 4)
+  model         String?
+  createdAt     DateTime     @default(now())
+
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id])
+
+  messageId     String
+  message       Message       @relation(fields: [messageId], references: [id])
+}
+
+enum Role {
+  user
+  assistant
+  system
+}

@@ -1,0 +1,333 @@
+enum ProjectType {
+  RESIDENTIAL
+  COMMERCIAL
+  BOTH
+}
+
+enum ProjectCategory {
+  STANDALONE
+  TOWNSHIP
+  COMPLEX
+}
+
+enum PresentationType {
+  PRESENTING
+  OFFERING
+  INTRODUCING
+  FEATURING
+  PREMIUM
+}
+
+
+model Project {
+  id                                String                      @id @default(cuid())
+  projectType                       ProjectType
+  projectName                       String                      @default("default Project Name")
+  projectCategory                   ProjectCategory             @default(STANDALONE)
+  slug                              String                      @default("")
+  slugId                            String                      @default("")
+  status                            Status
+  projectAge                        Int?
+  reraId                            String[]
+  countryId                         String
+  stateId                           String
+  cityId                            String
+  localityId                        String
+  subLocalityId                     String
+  promotedByType                    PromotedByType              @default(NONE)
+  promotedByBuilderId               String?
+  promotedByReraConsultantId        String?
+  metaDataId                        String?                     @unique
+  locationHighlights                Json?
+  createdAt                         DateTime                    @default(now())
+  bannerPrimaryTextColor            String?                     @default("#FFFFFF")
+  bannerSecondaryTextColor          String?                     @default("#000000")
+  projectTagline                    String?
+  presentationType                  PresentationType            @default(FEATURING)
+  projectSummary                    String?
+  possessionDate                    DateTime?
+  approved                          Boolean                     @default(false)
+  faqs                              FAQ[]                       @relation("ProjectFAQs")
+  favorites                         Favorites[]
+  city                              City                        @relation(fields: [cityId], references: [id])
+  country                           Country                     @relation(fields: [countryId], references: [id])
+  locality                          Locality                    @relation(fields: [localityId], references: [id])
+  metaData                          MetaData?                   @relation(fields: [metaDataId], references: [id])
+  promotedByBuilder                 Builder?                    @relation("PromotedProjects", fields: [promotedByBuilderId], references: [id])
+  promotedByReraConsultant          ReraConsultantBasicDetails? @relation("PromotedProjects", fields: [promotedByReraConsultantId], references: [id])
+  state                             State                       @relation(fields: [stateId], references: [id])
+  subLocality                       SubLocality                 @relation(fields: [subLocalityId], references: [id])
+  address                           ProjectAddress?
+  projectBuilders                   ProjectBuilder[]
+  configurations                    ProjectConfiguration[]
+  details                           ProjectDetails?
+  leadSubscribers                   ProjectLeadSubscriber[]
+  ProjectLeads                      ProjectLeads[]
+  media                             ProjectMedia?
+  property                          Property[]
+  recentlyViewed                    RecentlyViewed[]
+  risingStars                       RisingStars[]
+  sharedItems                       SharedItems[]
+  homePageBannerImageProjects       HomePage[]                  @relation("BannerImageProjects")
+  homePageBrokerageFreeProjects     HomePage[]                  @relation("BrokerageFreeProjects")
+  homePageCommercialProjects        HomePage[]                  @relation("CommericalProjects")
+  homePageNewlyLaunchedFreeProjects HomePage[]                  @relation("NewlyLaunchedFreeProjects")
+  homePageNobrokerageProjectGallery HomePage[]                  @relation("NobrokerageProjectGallery")
+  homePageResidentialProjects       HomePage[]                  @relation("ResidentialProjects")
+  homePageTrendingBrokerageProjects HomePage[]                  @relation("TrendingBrokerageProjects")
+}
+
+
+model FAQ {
+  id         String    @id @default(cuid())
+  entityType String
+  entityId   String
+  projectId  String?
+  builderId  String?
+  propertyId String?
+  question   String
+  answer     String
+  faqId      String
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  builder    Builder?  @relation("BuilderFAQs", fields: [builderId], references: [id], onDelete: Cascade)
+  project    Project?  @relation("ProjectFAQs", fields: [projectId], references: [id], onDelete: Cascade)
+  property   Property? @relation("PropertyFAQs", fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([entityType, entityId, faqId])
+  @@unique([projectId, faqId])
+  @@unique([builderId, faqId])
+  @@unique([propertyId, faqId])
+  @@index([entityType, entityId])
+  @@index([projectId])
+  @@index([builderId])
+  @@index([propertyId])
+  @@index([faqId])
+}
+
+
+model City {
+  id                         String                       @id @default(cuid())
+  name                       String
+  slug                       String                       @unique @default("")
+  image                      String
+  cityBanner                 String                       @default("")
+  description                String
+  youtubeLink                String?
+  cityHighlights             Json?
+  cityPros                   String[]
+  cityCons                   String[]
+  cityPhotos                 String[]
+  cityVideos                 String[]
+  stateId                    String
+  divisionId                 String?
+  regionId                   String?
+  builders                   Builder[]
+  division                   StateDivision?               @relation(fields: [divisionId], references: [id])
+  region                     StateRegion?                 @relation(fields: [regionId], references: [id])
+  state                      State                        @relation(fields: [stateId], references: [id])
+  cityZones                  CityZone[]
+  homePage                   HomePage[]
+  locality                   Locality[]
+  owners                     Owner[]
+  project                    Project[]
+  property                   PropertyLocationDetails[]
+  recentlySearched           RecentlySearched[]
+  reraConsultantBasicDetails ReraConsultantBasicDetails[]
+  risingStars                RisingStars[]
+
+  @@unique([name, stateId])
+}
+
+model Locality {
+  id                         String                       @id @default(cuid())
+  name                       String
+  slug                       String                       @unique @default("")
+  image                      String
+  description                String
+  youtubeLink                String?
+  aboutLocality              String                       @default("")
+  localityPros               String[]
+  localityCons               String[]
+  localityPhotos             String[]
+  localityVideos             String[]
+  cityId                     String
+  cityZoneId                 String?
+  averageLocalityRating      AverageLocalityRatings?
+  builders                   Builder[]
+  city                       City                         @relation(fields: [cityId], references: [id])
+  cityZone                   CityZone?                    @relation(fields: [cityZoneId], references: [id])
+  owners                     Owner[]
+  project                    Project[]
+  property                   PropertyLocationDetails[]
+  reraConsultantBasicDetails ReraConsultantBasicDetails[]
+  subLocalities              SubLocality[]
+  userLocalityRatings        UserLocalityRatings[]
+
+  @@unique([name, cityId, cityZoneId])
+}
+
+model SubLocality {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique @default("")
+  description String
+  youtubeLink String?
+  image       String
+  localityId  String
+  projects    Project[]
+  locality    Locality  @relation(fields: [localityId], references: [id])
+
+  @@unique([name, localityId])
+}
+
+
+model Builder {
+  id                        String             @id @default(cuid())
+  slug                      String?            @unique
+  name                      String             @unique
+  contactPersonName         String
+  contactNumber             String             @unique
+  email                     String             @unique
+  logo                      String
+  logoId                    String?
+  banner                    String
+  bannerId                  String?
+  countryId                 String
+  stateId                   String
+  cityId                    String
+  localityId                String
+  displayEmailWebsite       String
+  websiteUrl                String?
+  displayNumberWebsite      String
+  adminId                   String?
+  metaDataId                String?            @unique
+  createdAt                 DateTime           @default(now())
+  updatedAt                 DateTime           @updatedAt
+  completedProjects         Int                @default(0)
+  ongoingProjects           Int                @default(0)
+  totalProjects             Int                @default(0)
+  builderLogoPng            String?
+  countryCode               String             @default("+91")
+  password                  String             @default("123456789")
+  admin                     Admin?             @relation(fields: [adminId], references: [id])
+  city                      City               @relation(fields: [cityId], references: [id])
+  country                   Country            @relation(fields: [countryId], references: [id])
+  locality                  Locality           @relation(fields: [localityId], references: [id])
+  metaData                  MetaData?          @relation(fields: [metaDataId], references: [id])
+  state                     State              @relation(fields: [stateId], references: [id])
+  builderLeads              BuilderLeads[]
+  companyDetails            CompanyDetails?
+  faqs                      FAQ[]              @relation("BuilderFAQs")
+  favorites                 Favorites[]
+  receivedLeads             LeadDelivery[]
+  officeDetails             OfficeDetails?
+  promotedProjects          Project[]          @relation("PromotedProjects")
+  projectBuilders           ProjectBuilder[]
+  recentlySearched          RecentlySearched[]
+  recentlyViewed            RecentlyViewed[]
+  viewedByUsers             RecentlyViewed[]   @relation("ViewedBuilder")
+  sharedItems               SharedItems[]
+  homePageFeatureDevelopers HomePage[]         @relation("FeatureDevelopers")
+  homePageTopDevelopers     HomePage[]         @relation("TopDevelopers")
+}
+
+
+
+model ProjectAddress {
+  id               String  @id @default(cuid())
+  projectId        String  @unique
+  landmark         String?
+  AddressGoogleUri String?
+  latitude         String  @default("18.516726")
+  longitude        String  @default("73.856255")
+  fullAddress      String
+  pincode          String
+  project          Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+ 
+model ProjectMedia {
+  id                  String   @id @default(cuid())
+  projectId           String   @unique
+  logo                String?
+  videos              String[]
+  youtubeLink         String?
+  mobileBanners       String[]
+  reraQR              String[]
+  brochure            String?
+  firstImages         String[]
+  aboutProjectImage   String?
+  amenitiesBgImage    String?
+  masterPlanImages    String[]
+  images              String[]
+  highlightImages     String[]
+  highlightBgImage    String?
+  sliderImages        String[]
+  digitalBannerImages String[]
+  certificates        String[]
+  projectBanners      String[]
+  projectDisplayImage String?
+  luxuryProjectImages String[]
+  project             Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+
+model ProjectConfiguration {
+  id               String                        @id @default(cuid())
+  projectId        String
+  propertyCategory propertyType
+  type             String
+  customBHK        String?
+  createdAt        DateTime                      @default(now())
+  updatedAt        DateTime                      @updatedAt
+  project          Project                       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  variants         ProjectConfigurationVariant[]
+
+  @@unique([projectId, type])
+}
+
+model ProjectConfigurationVariant {
+  id                 String                @id @default(cuid())
+  configurationId    String
+  bathrooms          Int                   @default(0)
+  privateBathrooms   Int?
+  publicBathrooms    Int?
+  balcony            Int?
+  furnishedType      furnishingOptions     @default(UNFURNISHED)
+  furnishingType     FurnishingTypesList[]
+  lift               Boolean               @default(false)
+  ageOfProperty      Int?
+  parkingType        parkingTypeOptions[]
+  listingType        PropertyListingType
+  floorPlanImage     String?
+  carpetArea         Float
+  price              Float
+  propertyImages     String[]              @default([])
+  maintenanceCharges String?
+  aboutProperty      String?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  configuration      ProjectConfiguration  @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  property           Property?
+
+}
+
+
+model ProjectLeads {
+  id         String       @id @default(cuid())
+  projectId  String
+  senderType SENDER_TYPE
+  senderId   String
+  name       String
+  email      String
+  phoneNo    String
+  message    String?
+  createdAt  DateTime     @default(now())
+  formType   LeadFormType @default(INQUIRY_FORM)
+  project    Project      @relation(fields: [projectId], references: [id],onDelete: Cascade)
+
+  @@unique([projectId, phoneNo, formType])
+  @@index([senderType, senderId])
+  @@index([formType])
+}

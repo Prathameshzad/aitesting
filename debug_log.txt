@@ -1,0 +1,10 @@
+{
+  "answer": "I couldn't find any 3BHK properties specifically in Wakad within the provided information. All the listed properties are located in Mumbai, primarily in Chembur and Bandra. The available properties are mostly 2BHK apartments. For example, in Chembur, I found several 2BHK unfurnished apartments:\n\n*   **Property ID: navgeeta-2bhk-for-sale-in-chembur-mumbai-g57cq9**\n    *   Carpet Area: 739.91 sq.ft\n    *   Price: ₹31,800,000 (Negotiable)\n    *   Location: St. Anthony Road, Dudhat Chowk, Chembur East, Mumbai 400071\n    *   Availability: Under Construction\n    *   Amenities: Car and Bike Parking\n\n*   **Property ID: tricity-natraj-2bhk-for-sale-in-chembur-mumbai-21co9o**\n    *   Carpet Area: 739.69 sq.ft\n    *   Price: ₹24,300,000 (Negotiable)\n    *   Location: Tricity Natraj, CG Rd, nr. Cubic Mall, Borla, Union Park, Chembur, Mumbai 400074\n    *   Availability: Ready To Move\n\n*   **Property ID: navgeeta-2bhk-for-sale-in-chembur-mumbai-f19u3h**\n    *   Carpet Area: 548.31 sq.ft\n    *   Price: ₹23,600,000 (Negotiable)\n    *   Location: St. Anthony Road, Dudhat Chowk, Chembur East, Mumbai 400071\n    *   Availability: Under Construction\n    *   Amenities: Car and Bike Parking\n\n*   **Property ID: nirvaana-emerald-2bhk-for-sale-in-chembur-mumbai-ifp9f8**\n    *   Carpet Area: 619.89 sq.ft\n    *   Price: ₹17,000,000 (Negotiable)\n    *   Location: 37 No Bldg, Subhash Nagar, Near Chembur Station, Chembur, Mumbai Harbour, Mumbai\n    *   Availability: Under Construction\n    *   Amenities: Car and Bike Parking\n\nAdditionally, the Trishabh Greens project in Chembur offers 2 & 2.5 BHK luxury residences.",
+  "followup_question": "Would you like to explore properties in Chembur or consider a different configuration?",
+  "options_for_followup_questions": [
+    "Yes, show me properties in Chembur",
+    "Show me 2BHK properties",
+    "I'm flexible with location",
+    "I'm flexible with configuration"
+  ]
+}
