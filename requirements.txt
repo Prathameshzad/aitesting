@@ -6,3 +6,5 @@ slowapi
 redis
 tqdm
 prisma
+uvloop
+httptools
