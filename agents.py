@@ -120,8 +120,9 @@ class PropertyAgent:
             embedding_str
         )
 
-        # 4. Construct detailed context
+        # 4. Construct detailed context and cards
         context = "Found the following relevant projects and properties:\n\n"
+        cards = []
         
         if projects:
             context += "PROJECTS:\n"
@@ -134,6 +135,19 @@ class PropertyAgent:
                 if p.get('possessionDate'):
                     context += f"  Possession: {p.get('possessionDate')}\n"
                 context += "\n"
+                
+                # Create Card for Project
+                cards.append({
+                    "type": "PROJECT",
+                    "title": p.get('projectName', 'N/A'),
+                    "description": p.get('projectSummary', 'N/A')[:100] + "...",
+                    "location": f"{p.get('fullAddress', 'N/A')}, {p.get('landmark', '')}",
+                    "price": "N/A", # Projects might not have a single price
+                    "details": {
+                        "Type": p.get('projectType', 'N/A'),
+                        "Possession": str(p.get('possessionDate', 'N/A'))
+                    }
+                })
         
         if properties:
             context += "PROPERTIES:\n"
@@ -199,6 +213,21 @@ class PropertyAgent:
                     context += "\n"
                 
                 context += "\n"
+                
+                # Create Card for Property
+                cards.append({
+                    "type": "PROPERTY",
+                    "title": f"{p.get('bhk', 'N/A')} BHK in {p.get('address', 'N/A')}",
+                    "description": f"{p.get('propertyCategory', 'Property')} available for {p.get('listingType', 'Sale')}",
+                    "location": f"{p.get('address', 'N/A')}, {p.get('landmark', '')}",
+                    "price": f"₹{p.get('expectedPrice', 0):,.0f}" if p.get('expectedPrice') else "Price on Request",
+                    "details": {
+                        "BHK": p.get('bhk'),
+                        "Area": f"{p.get('carpetArea')} sq.ft" if p.get('carpetArea') else None,
+                        "Furnishing": p.get('furnishingType'),
+                        "Availability": p.get('availability')
+                    }
+                })
 
         # 5. Generate response with detailed context and follow-up questions
         prompt = f"""
@@ -224,13 +253,16 @@ class PropertyAgent:
         """
         response = self.model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
         try:
-            return json.loads(response.text)
+            result = json.loads(response.text)
+            result["cards"] = cards # Append cards to the result
+            return result
         except json.JSONDecodeError:
             # Fallback if JSON parsing fails
             return {
                 "answer": response.text,
                 "followup_question": None,
-                "options_for_followup_questions": []
+                "options_for_followup_questions": [],
+                "cards": cards
             }
 
 class GeneralChatAgent:
@@ -258,7 +290,8 @@ async def process_query(query: str, db: Prisma):
             "intent": intent,
             "response": cached,
             "followup_question": None,
-            "options_for_followup_questions": []
+            "options_for_followup_questions": [],
+            "cards": []
         }
 
     master = MasterAgent()
@@ -274,7 +307,8 @@ async def process_query(query: str, db: Prisma):
         response_data = {
             "answer": text_response,
             "followup_question": None,
-            "options_for_followup_questions": []
+            "options_for_followup_questions": [],
+            "cards": []
         }
     
     # Cache the response (store the full dict as JSON string or just the answer? 
@@ -286,5 +320,6 @@ async def process_query(query: str, db: Prisma):
         "intent": intent,
         "response": response_data["answer"],
         "followup_question": response_data.get("followup_question"),
-        "options_for_followup_questions": response_data.get("options_for_followup_questions", [])
+        "options_for_followup_questions": response_data.get("options_for_followup_questions", []),
+        "cards": response_data.get("cards", [])
     }

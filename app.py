@@ -24,6 +24,7 @@ class QueryResponse(BaseModel):
     response: str
     followup_question: str | None = None
     options_for_followup_questions: list[str] = []
+    cards: list[dict] = []
 
 @app.post("/chat", response_model=QueryResponse)
 async def chat_endpoint(request: QueryRequest):
@@ -33,7 +34,8 @@ async def chat_endpoint(request: QueryRequest):
             intent=result["intent"], 
             response=result["response"],
             followup_question=result.get("followup_question"),
-            options_for_followup_questions=result.get("options_for_followup_questions", [])
+            options_for_followup_questions=result.get("options_for_followup_questions", []),
+            cards=result.get("cards", [])
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
