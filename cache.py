@@ -15,9 +15,17 @@ except Exception as e:
 
 def get_cached_response(key: str):
     if redis_client:
-        return redis_client.get(key)
+        val = redis_client.get(key)
+        if val:
+            try:
+                return json.loads(val)
+            except json.JSONDecodeError:
+                # Handle legacy plain text cache
+                return val
     return None
 
-def set_cached_response(key: str, value: str, expire: int = 3600):
+def set_cached_response(key: str, value: dict | str, expire: int = 3600):
     if redis_client:
+        if isinstance(value, dict):
+            value = json.dumps(value)
         redis_client.set(key, value, ex=expire)

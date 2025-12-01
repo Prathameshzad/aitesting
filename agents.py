@@ -243,7 +243,7 @@ class PropertyAgent:
         }}
         
         - "answer": The main response to the user.
-        - "followup_question": ONE relevant follow-up question to help narrow down the search (e.g., "What is your budget?" OR "Preferred furnishing?"). Return null if no follow-up is needed.
+        - "followup_question": ONE relevant follow-up question to help narrow down the search (e.g., "What is your budget?" OR "Preferred furnishing?"). ALWAYS try to ask a follow-up question to keep the conversation engaging, unless the user's intent is clearly to end the chat.
         - "options_for_followup_questions": A list of options corresponding to the follow-up question (e.g., ["Fully Furnished", "Semi Furnished"] or ["Under 1 Cr", "1-2 Cr"]).
         
         Context:
@@ -282,8 +282,28 @@ async def process_query(query: str, db: Prisma):
     # Check cache first
     cached = get_cached_response(query)
     if cached:
-        # If cached, return with cached response (intent not cached separately)
-        # We'll re-determine intent for cached responses
+        # If cached is a dict (new format), return it
+        if isinstance(cached, dict):
+            # Ensure intent is re-evaluated or stored? 
+            # If we store full response, we might store intent too, but let's re-evaluate intent 
+            # or just trust the cache if it was stored with intent?
+            # The current structure stores response_data (answer, cards, etc) but not intent in the value passed to set_cached_response below.
+            # Let's see what we pass to set_cached_response... we pass response_data["answer"] currently.
+            # We need to change that to pass the whole response_data.
+            
+            # If we change set_cached_response to store the whole dict, then cached will be that dict.
+            master = MasterAgent()
+            intent = await master.get_intent(query)
+            
+            return {
+                "intent": intent,
+                "response": cached.get("answer", ""),
+                "followup_question": cached.get("followup_question"),
+                "options_for_followup_questions": cached.get("options_for_followup_questions", []),
+                "cards": cached.get("cards", [])
+            }
+        
+        # Legacy plain text cache
         master = MasterAgent()
         intent = await master.get_intent(query)
         return {
@@ -311,10 +331,9 @@ async def process_query(query: str, db: Prisma):
             "cards": []
         }
     
-    # Cache the response (store the full dict as JSON string or just the answer? 
-    # For simplicity, let's cache the answer text for now, or we could serialize the whole dict)
-    # Updating cache to store just the answer text for backward compatibility or simple caching
-    set_cached_response(query, response_data["answer"])
+    # Cache the response
+    # We now store the full response_data dictionary (answer, cards, followups)
+    set_cached_response(query, response_data)
     
     return {
         "intent": intent,
